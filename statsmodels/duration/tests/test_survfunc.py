@@ -372,8 +372,10 @@ def test_weights1():
     # tm = c(1, 3, 5, 6, 7, 8, 8, 9, 3, 4, 1, 3, 2)
     # st = c(1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0)
     # wt = c(1, 2, 3, 2, 3, 1, 2, 1, 1, 2, 2, 3, 1)
-    # library(survival)
-    # sf = survfit(Surv(tm, st) ~ 1, weights=wt, err='tsiatis')
+    # library(survival)  # 3.8.13
+    # sf = survfit(Surv(tm, st) ~ 1, weights=wt)
+    # i = sf$n.event > 0
+    # (sf$surv * sf$std.err)[i]  # std.err is on the log scale
 
     tm = np.r_[1, 3, 5, 6, 7, 8, 8, 9, 3, 4, 1, 3, 2]
     st = np.r_[1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0]
@@ -384,7 +386,8 @@ def test_weights1():
     assert_allclose(sf.surv_prob, np.r_[0.875, 0.65625, 0.51041667, 0.29166667, 0.0])
     assert_allclose(
         sf.surv_prob_se,
-        np.r_[0.07216878, 0.13307266, 0.20591185, 0.3219071, 1.05053519],
+        np.r_[0.06750771561, 0.09869757311, 0.11901038501, 0.11721514592, np.nan],
+        rtol=1e-9,
     )
 
 
@@ -392,8 +395,10 @@ def test_weights2():
     # tm = c(1, 3, 5, 6, 7, 2, 4, 6, 8, 10)
     # st = c(1, 1, 0, 1, 1, 1, 1, 0, 1, 1)
     # wt = c(1, 1, 1, 1, 1, 2, 2, 2, 2, 2)
-    # library(survival)
-    # sf =s urvfit(Surv(tm, st) ~ 1, weights=wt, err='tsiatis')
+    # library(survival)  # 3.8.13
+    # sf = survfit(Surv(tm, st) ~ 1, weights=wt)
+    # i = sf$n.event > 0
+    # (sf$surv * sf$std.err)[i]  # std.err is on the log scale
 
     tm = np.r_[1, 3, 5, 6, 7, 2, 4, 6, 8, 10]
     st = np.r_[1, 1, 0, 1, 1, 1, 1, 0, 1, 1]
@@ -407,18 +412,21 @@ def test_weights2():
     assert_allclose(sf0.surv_times, sf1.surv_times)
     assert_allclose(sf0.surv_prob, sf1.surv_prob)
 
+    # Frequency weights give the standard errors of the expanded data
+    assert_allclose(sf0.surv_prob_se, sf1.surv_prob_se, rtol=1e-12)
     assert_allclose(
         sf0.surv_prob_se,
         np.r_[
-            0.06666667,
-            0.1210311,
-            0.14694547,
-            0.19524829,
-            0.23183377,
-            0.30618115,
-            0.46770386,
-            0.84778942,
+            0.06440611887,
+            0.10327955590,
+            0.11417984514,
+            0.12649110641,
+            0.13104150106,
+            0.14074800176,
+            0.12640213606,
+            np.nan,
         ],
+        rtol=1e-9,
     )
 
 
